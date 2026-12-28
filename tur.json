@@ -1,0 +1,110 @@
+{
+ "otomatik": true,
+ "ortamSes": 0.5,
+ "stops": [
+  {
+   "bolum": "ÖN CEPHE · SOKAK",
+   "ad": "Köşe parsel",
+   "cumle": "Zemin katta dükkânlar ve köşe kafe, üstte konut, en üstte dubleksler.",
+   "gorsel": "pano/sokak_gunduz.jpg",
+   "gece": "pano/sokak_gece.jpg",
+   "geceAn": 18,
+   "bakis": 0,
+   "sure": 30,
+   "ortam": "ses/ortam_sokak.mp3",
+   "ses": "ses/tur_sokak.mp3",
+   "metin": "Proje 2'ye hoş geldiniz. Bursa'da, iki sokağın kesiştiği köşe parselde duruyoruz. Zemin katta dört dükkân ve köşede bir kafe var; üstteki dört kat konut, en üstte dubleks daireler yer alıyor. Cephede üç renk kullandık: antrasit kompozit bantlar, açık gri sıva ve beyaz söveler. Bina, sokaktaki komşularıyla aynı yükseklikte kalıyor ve Uludağ'ın önünde sakin bir siluet çiziyor."
+  },
+  {
+   "bolum": "ZEMİN KAT · KAFE",
+   "ad": "Giyotin camlı pergola",
+   "cumle": "Yazın açık teras, kışın kapalı salon: dört mevsim kullanılan köşe.",
+   "gorsel": "pano/kafe_gunduz.jpg",
+   "gece": "pano/kafe_gece.jpg",
+   "geceAn": 16,
+   "bakis": 0,
+   "sure": 27,
+   "ortam": "ses/ortam_sokak.mp3",
+   "ses": "ses/tur_kafe.mp3",
+   "metin": "Köşedeki kafe, kaldırıma giyotin camlı bir pergolayla taşıyor. Yazın camlar yukarı kalkıyor ve kafe açık bir terasa dönüşüyor; kışın camlar inip kapalı, ısıtılabilir bir salon oluşuyor. Böylece köşe, yılın her mevsiminde sokağa canlılık veren bir buluşma yeri oluyor. Pergolanın antrasit çerçevesi, üst katlardaki doğrama rengiyle aynı."
+  },
+  {
+   "bolum": "ZEMİN KAT · GİRİŞ",
+   "ad": "Ayrı konut girişi",
+   "cumle": "Sakinler sokağın ticari hareketinden geçmeden holüne ulaşır.",
+   "gorsel": "pano/bahce_gunduz.jpg",
+   "gece": "pano/bahce_gece.jpg",
+   "geceAn": 16,
+   "bakis": 0,
+   "sure": 26,
+   "ortam": "ses/ortam_sokak.mp3",
+   "ses": "ses/tur_bahce.mp3",
+   "metin": "Konut girişi dükkânlardan ayrı tutuldu. Sakinler bahçe kapısından girip kısa bir yürüyüş yoluyla doğrudan apartman holüne ulaşıyor; sokağın ticari hareketinden geçmiyorlar. Bahçe duvarı ve yeşil şerit, giriş ile kaldırım arasında yumuşak bir eşik oluşturuyor. Zil paneli ve giriş kapısı yaya yolunun ekseninde."
+  },
+  {
+   "bolum": "DUBLEKS · SALON",
+   "ad": "İki katlı yaşam",
+   "cumle": "Meşe parke, traverten TV duvarı, asma tavanda gizli ışık.",
+   "gorsel": "pano/salon_gunduz.jpg",
+   "gece": "pano/salon_gece.jpg",
+   "geceAn": 17,
+   "bakis": 0,
+   "sure": 28,
+   "ortam": "ses/ortam_ic.mp3",
+   "ses": "ses/tur_salon.mp3",
+   "metin": "Asansörle dördüncü kata çıktık ve dubleks dairenin salonundayız. Bu kat ile üstündeki çatı katı, iç merdivenle bağlanan iki katlı bir yaşam alanı oluşturuyor. Zeminde meşe parke, televizyon duvarında traverten var. Asma tavandaki gizli ışık, gece salonu yumuşak ve dolaylı bir ışıkla aydınlatıyor. Geniş pencereler güney ve doğuya bakıyor."
+  },
+  {
+   "bolum": "DUBLEKS · MUTFAK",
+   "ad": "Mermer kahvaltı barı",
+   "cumle": "Dar mutfakta ada yerine mermer kahvaltı barı.",
+   "gorsel": "pano/mutfak_gunduz.jpg",
+   "gece": "pano/mutfak_gece.jpg",
+   "geceAn": 15,
+   "bakis": 0,
+   "sure": 25,
+   "ortam": "ses/ortam_ic.mp3",
+   "ses": "ses/tur_mutfak.mp3",
+   "metin": "Mutfak yaklaşık iki metre genişliğinde. Bu dar alanda ada yerine mermer bir kahvaltı barı kullandık; böylece iki kişilik oturma ve ek tezgah aynı yere sığdı. Dolaplar tavana kadar uzanıyor, tezgah üstü aydınlatması çalışma alanını gölgesiz bırakıyor. Mutfak salonla açık bağlantılı, yemek alanı ikisinin arasında."
+  },
+  {
+   "bolum": "DUBLEKS · İÇ MERDİVEN",
+   "ad": "Cam korkuluk",
+   "cumle": "Cam korkuluk, salonun ışığını üst kata taşıyor.",
+   "gorsel": "pano/merdiven_gunduz.jpg",
+   "gece": "pano/merdiven_gece.jpg",
+   "geceAn": 14,
+   "bakis": 0,
+   "sure": 24,
+   "ortam": "ses/ortam_ic.mp3",
+   "ses": "ses/tur_merdiven.mp3",
+   "metin": "Ahşap basamaklı iç merdiven, dairenin iki katını bağlıyor. Korkuluğu cam yaptık; böylece merdiven salonun ışığını kesmiyor ve alt kattan üst kata görsel bağlantı korunuyor. Basamak altı boşluk depolama olarak kullanılıyor. Merdivenin başında, çatı katındaki yatak odasına ve terasa açılan küçük bir hol var."
+  },
+  {
+   "bolum": "ÇATI KATI · YATAK ODASI",
+   "ad": "Eğik tavan, açık mertek",
+   "cumle": "Eğik tavan ve açık ahşap mertekler.",
+   "gorsel": "pano/yatak_gunduz.jpg",
+   "gece": "pano/yatak_gece.jpg",
+   "geceAn": 14,
+   "bakis": 0,
+   "sure": 23,
+   "ortam": "ses/ortam_ic.mp3",
+   "ses": "ses/tur_yatak.mp3",
+   "metin": "Çatı katındaki yatak odasındayız. Eğik tavan ve açıkta bırakılan ahşap mertekler, odaya çatı katının karakterini veriyor. Tavanın alçaldığı tarafa dolap ve oturma yeri yerleştirdik, yüksek tarafta rahat hareket alanı kaldı. Pencereler, terasın ve şehrin manzarasına açılıyor."
+  },
+  {
+   "bolum": "ÇATI KATI · TERAS",
+   "ad": "Biyoklimatik pergola",
+   "cumle": "Lameller güneşe ve yağmura göre açılıp kapanıyor; karşıda Uludağ.",
+   "gorsel": "pano/teras_gunduz.jpg",
+   "gece": "pano/teras_gece.jpg",
+   "geceAn": 16,
+   "bakis": 0,
+   "sure": 27,
+   "ortam": "ses/ortam_teras.mp3",
+   "ses": "ses/tur_teras.mp3",
+   "metin": "Turun son durağı çatı terası. Terası biyoklimatik bir pergola örtüyor: alüminyum lameller güneşe göre açılıp kapanıyor, yağmurda tamamen kapanarak terası korunaklı bir odaya çeviriyor. Buradan Bursa'nın çatıları ve Uludağ görünüyor. Akşam olduğunda pergolanın altındaki ışıklar yanıyor. Proje 2 turunu izlediğiniz için teşekkürler."
+  }
+ ]
+}

@@ -155,8 +155,69 @@ async function parcaYukle(k,u,n){const bs=[];let top=0;for(let i=0;i<n;i++){cons
  return new Promise((ok,no)=>loader.parse(all.buffer,'',g=>{model[k]=g.scene;ok()},no))}
 function yukle(k){if(PARCA[dosya[k]])return parcaYukle(k,dosya[k],PARCA[dosya[k]]);return new Promise((ok,no)=>loader.load(dosya[k],g=>{model[k]=g.scene;ok()},e=>{yb[k]=e.loaded;yukt.textContent=`Model yükleniyor… ${(Object.values(yb).reduce((a,b)=>a+b,0)/1048576).toFixed(1)} MB`;bar.style.width=Math.min(100,Object.values(yb).reduce((a,b)=>a+b,0)/62000)+'%'},no))}
 const malzeme={},carp={dis:[],ic:[]};
-const NOCOL=/cam|vitrin|insan|yaprak|bitki|ağaç|tül|perde|ışık|led|spot|ten$|saç|giysi|pantolon|ayakkabı|komşu orman|komşu dağ|komşu ağaç|kapı/i;
-const INSAN=/insan|ten$|ten \(|saç|giysi|pantolon|ayakkabı/i;
+// ---------- pişmiş ışık (lightmap) ----------
+const LMA={meta:null,dis:null,ic:null,mats:[],gizli:[],tex:{},set:'',zemin:new THREE.Group()};
+const lmKapali=new URLSearchParams(location.search).has('lmyok');
+async function lmYukle(){
+ if(lmKapali)return;
+ try{
+  LMA.meta=await (await fetch('lm/lm.json')).json();
+  const lmd=new URLSearchParams(location.search).has('lmdis');
+  const [a,b]=await Promise.all([lmd?loader.loadAsync('lm/dis_lm.glb'):Promise.resolve({scene:new THREE.Group()}),loader.loadAsync('lm/ic_lm.glb')]);
+  LMA.dis=a.scene;LMA.ic=b.scene;
+ }catch(e){console.warn('lightmap yok',e);LMA.meta=null}
+}
+LMA.pr={};
+const lmDoku=ad=>{if(LMA.tex[ad])return Promise.resolve(LMA.tex[ad]);if(LMA.pr[ad])return LMA.pr[ad];return LMA.pr[ad]=new Promise((ok,no)=>{new THREE.TextureLoader().load('lm/'+ad+'.jpg',t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.channel=1;t.anisotropy=4;LMA.tex[ad]=t;delete LMA.pr[ad];ok(t)},undefined,e=>{delete LMA.pr[ad];no(e)})})};
+function lmKur(){
+ if(!LMA.meta)return;
+ const atlasAd={};for(const [k,v] of Object.entries(LMA.meta.atlas))for(const n of v)atlasAd[k.split('_')[0]+'|'+n]=k;
+ const LM_DIS=new URLSearchParams(location.search).has('lmdis');   // dış lightmap varsayılan kapalı (dış cephe gerçek zamanlı ışıkla daha iyi)
+ for(const kind of ['dis','ic'].filter(k=>LMA.meta.sets[k+'_gunduz']&&(k==='ic'||LM_DIS))){
+  const liste=[];LMA[kind].traverse(o=>{if(o.isMesh)liste.push(o)});
+  for(const o of liste){
+   const n=o.material.name,at=atlasAd[kind+'|'+n],asil=malzeme[n];
+   if(!at||!asil||!o.geometry.attributes.uv1){o.visible=false;continue}
+   const b=asil.list[0];
+   const m=new THREE.MeshBasicMaterial({name:n,color:asil.baz.clone(),side:b.side,transparent:b.transparent,opacity:b.opacity});
+   o.material=m;o.matrixAutoUpdate=true;
+   LMA.mats.push({m,n,kind,at,baz:asil.baz.clone()});
+   (at==='dis_zemin'?LMA.zemin:null)?.attach(o);
+  }
+ }
+ // aynı malzemenin eski (gerçek zamanlı) meshlerini gizle; çarpışma listesinde kalırlar
+ const var_dis=new Set(LMA.mats.filter(x=>x.kind==='dis').map(x=>x.n)),var_ic=new Set(LMA.mats.filter(x=>x.kind==='ic').map(x=>x.n));
+ for(const [k,s_] of [['dis',var_dis],['ic',var_ic],['ctx',new Set(LMA.mats.filter(x=>x.at==='dis_zemin').map(x=>x.n))]])
+  model[k].traverse(o=>{if(o.isMesh&&s_.has(o.material.name))o.visible=false});
+ LMA.dis.name='lm_dis';LMA.ic.name='lm_ic';scene.add(LMA.dis,LMA.ic,LMA.zemin);
+}
+function lmGeriAl(){const adlar=new Set(LMA.mats.map(x=>x.n));for(const k of ['dis','ic','ctx'])model[k].traverse(o=>{if(o.isMesh&&adlar.has(o.material.name))o.visible=true});LMA.dis.visible=LMA.ic.visible=LMA.zemin.visible=false;LMA.meta=null}
+// mod -> [ışık seti, kazanç (dış), kazanç (iç), renk çarpanı]
+const LMMOD={gunduz:['gunduz',1,1,0xffffff],altin:['gunduz',0.9,0.95,0xffd2a6],yagmur:['gece',2.2,1.25,0xc4d4f0],gece:['gece',1,1,0xe6edff],kar:['gunduz',0.8,0.9,0xdbe6f5]};
+const LMG={dis:{gunduz:0.5,gece:0.8},ic:{gunduz:0.6,gece:0.8}};   // pozlama eşitleme
+async function lmUygula(k){
+ if(!LMA.meta)return;
+ let [set,gd,gi,renk]=LMMOD[k];
+ const sec={};
+ for(const kind of ['dis','ic'])sec[kind]=LMA.meta.sets[kind+'_'+set]?set:'gunduz';
+ const gerek=[...new Set(LMA.mats.map(x=>x.at))];
+ const tx={};try{await Promise.all(gerek.map(async at=>{tx[at]=await lmDoku(`lm_${at}_${sec[at.split('_')[0]]}`)}))}catch(e){console.warn('lightmap dokusu yüklenemedi, gerçek zamanlı ışığa dönülüyor',e);lmGeriAl();return}
+ if(k!==aktifMod)return;
+ const M=MOD[k],tint=new THREE.Color(renk);
+ for(const x of LMA.mats){
+  const s_=sec[x.kind],S=LMA.meta.sets[x.kind+'_'+s_].scale;
+  x.m.lightMap=tx[x.at];
+  x.m.lightMapIntensity=Math.PI*S*LMG[x.kind][s_]*(x.kind==='dis'?gd:gi)*(s_!==set?0.25:1);
+  x.m.color.copy(x.baz).multiply(tint);
+  if(M.islak&&x.kind==='dis'&&ISLAK.test(x.n))x.m.color.multiplyScalar(1-0.3*M.islak);
+  if(M.kar&&KARR.test(x.n))x.m.color.lerp(beyaz,0.78);
+  x.m.needsUpdate=true;
+ }
+ // eski set GPU'dan düşsün (Quest bellek bütçesi)
+ for(const [ad,t] of Object.entries(LMA.tex))if(!Object.values(tx).includes(t))t.dispose();
+}
+const NOCOL=/cam|vitrin|insan|yaprak|bitki|ağaç|tül|perde|ışık|led|spot|^ten$|saç|giysi|pantolon|ayakkabı|komşu orman|komşu dağ|komşu ağaç|kapı/i;
+const INSAN=/insan|^ten$|^ten \(|saç|giysi|pantolon|ayakkabı/i;
 function hazirla(k){
  model[k].traverse(o=>{
   if(!o.isMesh)return;const m=o.material,n=m.name||'';
@@ -191,14 +252,14 @@ function modUygula(k){
   if(M.pen&&PEN.test(n)){m.emissive.copy(sicak);m.emissiveIntensity=0.25*M.pen}
   if(/led|lamba ışık|spot|dükkân iç ışık/i.test(n)){m.emissiveIntensity=1+M.pen*2}
  }
- kar.visible=!!M.kar;icIsik();ciz();
+ kar.visible=!!M.kar;icIsik();lmUygula(k).then(()=>{document.body.dataset.lm=k});ciz();
 }
 // iç mekânda gece/yağmur: lambalar yanık, sıcak dolgu ışığı
 function icIsik(){const M=MOD[aktifMod];if(bolge==='ic'&&M.pen>=1){hemi.color.set(0xffd8ad);hemi.groundColor.set(0x5a4a3a);hemi.intensity=0.75;scene.environmentIntensity=0.12}else{hemi.color.set(M.hemi[0]);hemi.groundColor.set(M.hemi[1]);hemi.intensity=M.hemi[2];scene.environmentIntensity=M.env}}
 
 // ---------- konum / ışınlanma ----------
 let bolge='dis',durak=0;
-function bolgeSec(b){bolge=b;model.dis.visible=b==='dis';model.ic.visible=b==='ic';model.ctx.visible=b==='ic';icIsik()}
+function bolgeSec(b){bolge=b;if(LMA.meta){LMA.dis.visible=b==='dis';LMA.ic.visible=b==='ic'}model.dis.visible=b==='dis';model.ic.visible=b==='ic';model.ctx.visible=b==='ic';icIsik()}
 const ray=new THREE.Raycaster();ray.firstHitOnly=true;const asagi=new THREE.Vector3(0,-1,0);
 function zemin(p,ust){ray.set(new THREE.Vector3(p.x,p.y+ust,p.z),asagi);ray.far=ust+40;const h=ray.intersectObjects(carp[bolge],false)[0];return h?h.point.y:null}
 const perde=document.getElementById('perde');
@@ -380,8 +441,9 @@ document.getElementById('hosileri').onclick=()=>{if(hosI<2){hosI++;hosCiz()}else
 document.getElementById('hosatla').onclick=()=>{hosEl.style.display='none'};
 
 (async()=>{dosya.dis='dis_ao.glb';dosya.ic='ic_ao.glb'})()
- .then(()=>Promise.all(Object.keys(dosya).map(yukle)))
+ .then(()=>Promise.all([...Object.keys(dosya).map(yukle),lmYukle()]))
  .then(()=>{for(const k of ['dis','ic','ctx']){hazirla(k);scene.add(model[k])}
+  lmKur();window.__p2={git,modUygula,LMG,LMA,renderer,bak:(y,p)=>{yaw=y;pitch=p},al:()=>({yaw,pitch})};
   modUygula(new URLSearchParams(location.search).get('mod')||'gunduz');git(0);
   document.getElementById('yuk').remove();
   if(!/nohos/.test(location.search)){hosEl.style.display='grid';hosCiz()}

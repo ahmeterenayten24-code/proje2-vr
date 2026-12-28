@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="tr"><head>
+<link rel="icon" href="data:,"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proje 2 · Rehberli Tur</title>
+<style>
+:root{--bg:#0d1215;--fg:#eef2f4;--mut:#9fb0bb;--acc:#D9A35B;color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2620,#0d1215 70%);padding:16px;box-sizing:border-box}
+#start .box{max-width:560px;text-align:center;display:grid;gap:14px}
+#start h1{font:800 clamp(24px,5vw,40px)/1.1 system-ui,sans-serif;margin:0;letter-spacing:.02em}
+#start p{margin:0;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,a.b{font:700 16px system-ui,sans-serif;padding:14px 20px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--fg);cursor:pointer;text-decoration:none}
+button.main{background:var(--acc);color:#0d1215;border-color:var(--acc);font-size:19px;padding:18px 28px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a.b:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#hud{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+#cap{background:rgba(13,18,21,.72);border-radius:12px;padding:10px 14px;max-width:min(640px,100%)}
+#cap .ch{font:700 12px system-ui;letter-spacing:.16em;color:var(--acc)}
+#cap .t{font:800 20px/1.2 system-ui;margin:2px 0}
+#cap .s{color:#d5dde1;font-size:14px}
+#nav{display:flex;gap:6px;pointer-events:auto}
+#nav button{padding:10px 12px;font-size:14px}
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--acc);width:0}
+#cokme{position:fixed;inset:0;display:grid;place-items:center;background:#0d1215;padding:16px;box-sizing:border-box;z-index:20}
+#cokme .box{max-width:520px;text-align:center;display:grid;gap:14px}
+#cokme h2{margin:0;font:800 24px/1.2 system-ui,sans-serif}
+#cokme p{margin:0;color:var(--mut)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head><body>
+<div id="bar"></div>
+<div id="start"><div class="box">
+  <div style="font:700 12px system-ui;letter-spacing:.18em;color:var(--acc)">SOKAKTAN ÇATI TERASINA</div>
+  <h1>Proje 2 · Rehberli tur</h1>
+  <p id="sub">Gözlüğü takın, hiçbir tuşa basmadan yaklaşık <span id="dur">4</span> dakika sürer. Sesi açın.</p>
+  <div class="row"><button class="main" id="go-vr" disabled>VR kontrol ediliyor…</button><button id="go-flat">Ekranda başlat</button></div>
+  <p style="font-size:13px">Gözlükte: tetik veya A = sonraki durak · B veya kavrama = önceki durak</p>
+  <div class="row"><a class="b" href="index.html" style="font-size:14px;padding:10px 14px">← Ana sayfa</a></div>
+</div></div>
+<div id="cokme" hidden><div class="box">
+  <h2>Görüntü durdu</h2>
+  <p>Gözlükte grafik çizimi durdu (büyük olasılıkla bellek doldu). Sayfayı yeniden yükleyerek turu baştan başlatabilir ya da video turunu açabilirsiniz.</p>
+  <div class="row"><button class="main" id="ck-yeniden">Yeniden yükle</button><a class="b" href="pano.html">360° duraklar</a></div>
+</div></div>
+<div id="hud" hidden><div id="cap"><div class="ch"></div><div class="t"></div><div class="s"></div></div>
+  <div id="nav"><button id="prev" aria-label="Önceki durak">◀</button><button id="next" aria-label="Sonraki durak">▶</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+const T = await (await fetch('tur.json')).json();
+const STOPS = T.stops;
+document.getElementById('dur').textContent = (Math.round(STOPS.reduce((a,s)=>a+s.sure,0)/30)/2).toLocaleString('tr-TR');
+const r=new THREE.WebGLRenderer({antialias:true}); r.setPixelRatio(Math.min(devicePixelRatio,2)); r.setSize(innerWidth,innerHeight);
+r.outputColorSpace=THREE.SRGBColorSpace; r.xr.enabled=true; document.body.prepend(r.domElement);
+// ---- çökme kalkanı: grafik bağlamı kaybolursa gözlükten çık, Türkçe mesaj + düğmeler
+let tsess=null;
+r.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault();
+  try{ voice.pause(); speechSynthesis.cancel(); vSeq++; amb.forEach(a=>a.pause()); }catch(_){}
+  try{ tsess?.end(); }catch(_){}
+  running=false; document.getElementById('hud').hidden=true; document.getElementById('start').hidden=true; document.getElementById('cokme').hidden=false; },false);
+document.getElementById('ck-yeniden').onclick=()=>location.reload();
+const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.05,100); scene.add(cam);
+const root=new THREE.Group(); root.position.y=1.6; scene.add(root);
+function sphere(R,ro){const g=new THREE.SphereGeometry(R,96,48); g.scale(-1,1,1); const m=new THREE.MeshBasicMaterial({transparent:true,opacity:1,depthWrite:false}); const s=new THREE.Mesh(g,m); s.rotation.y=-Math.PI/2; s.renderOrder=ro; root.add(s); return s;}
+const A=sphere(30,0), B=sphere(29,1); B.material.opacity=0;
+const fade=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,8),new THREE.MeshBasicMaterial({color:0,side:THREE.BackSide,transparent:true,opacity:1,depthTest:false})); fade.renderOrder=10; cam.add(fade);
+// ---- animasyonlar: window rAF yerine setAnimationLoop içinde ilerler (XR'da rAF durabilir);
+// her animasyonun ayrıca bir setTimeout güvenlik ağı var, döngü dursa bile bitiş değeri yazılır
+const TW=[];
+function tween(o,k,to,ms,onEnd){ for(const t of TW.slice()) if(t.o===o&&t.k===k) end(t,true);
+  return new Promise(res=>{ const t={o,k,f:o[k],to,ms:Math.max(1,ms),s:performance.now(),res,onEnd,done:false}; TW.push(t); t.safe=setTimeout(()=>end(t,false),ms+600); }); }
+function end(t,cancel){ if(t.done) return; t.done=true; clearTimeout(t.safe); const i=TW.indexOf(t); if(i>=0) TW.splice(i,1); if(!cancel){ t.o[t.k]=t.to; t.onEnd&&t.onEnd(); } t.res(); }
+function stepTw(now){ for(const t of TW.slice()){ const q=Math.min(1,(now-t.s)/t.ms); const v=t.f+(t.to-t.f)*q; t.o[t.k]=(t.k==='volume')?Math.max(0,Math.min(1,v)):v; if(q>=1) end(t,false); } }
+// in-VR caption panel
+const cv=document.createElement('canvas'); cv.width=1024; cv.height=300; const cx=cv.getContext('2d');
+const ctex=new THREE.CanvasTexture(cv); ctex.colorSpace=THREE.SRGBColorSpace;
+const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.41),new THREE.MeshBasicMaterial({map:ctex,transparent:true,opacity:0,depthTest:false})); panel.renderOrder=5; scene.add(panel);
+function wrap(t,x,y,w,lh){const ws=t.split(' ');let l='';for(const s of ws){const k=l?l+' '+s:s; if(cx.measureText(k).width>w&&l){cx.fillText(l,x,y);y+=lh;l=s;}else l=k;} if(l)cx.fillText(l,x,y);}
+function drawCap(s){cx.clearRect(0,0,1024,300); cx.fillStyle='rgba(13,18,21,.78)'; cx.beginPath(); cx.roundRect(0,0,1024,300,28); cx.fill();
+  cx.fillStyle='#D9A35B'; cx.font='700 30px system-ui,sans-serif'; cx.fillText(s.bolum.split('').join(' '),44,62);
+  cx.fillStyle='#fff'; cx.font='800 56px system-ui,sans-serif'; cx.fillText(s.ad,44,130);
+  cx.fillStyle='#d5dde1'; cx.font='400 34px system-ui,sans-serif'; wrap(s.cumle,44,186,940,44); ctex.needsUpdate=true;
+  const h=document.getElementById('cap'); h.querySelector('.ch').textContent=s.bolum; h.querySelector('.t').textContent=s.ad; h.querySelector('.s').textContent=s.cumle;}
+// audio
+const AV=T.ortamSes??0.6;
+const amb=[new Audio(),new Audio()]; amb.forEach(a=>{a.loop=true;a.volume=0;}); let ai=0; const voice=new Audio(); let vT=0;
+voice.addEventListener('play',()=>{ if(!amb[ai].paused) ramp(amb[ai],AV*0.4,400); }); voice.addEventListener('ended',()=>{ if(!amb[ai].paused) ramp(amb[ai],AV,1200); });
+let ambSrc=null;
+function playAmb(src){ if(src&&src===ambSrc&&!amb[ai].paused){ ramp(amb[ai],AV,600); return; }
+  const nxt=amb[1-ai], old=amb[ai]; ai=1-ai; ambSrc=src; ramp(old,0,1500);
+  if(src){nxt.src=src; nxt.currentTime=0; nxt.play().then(()=>{ if(amb[ai]===nxt) ramp(nxt,voice.paused?AV:AV*0.4,2000); }).catch(()=>{});}}
+function ramp(a,to,ms){ tween(a,'volume',to,ms,to===0?()=>a.pause():null); }
+let curText='';
+function speak(t){ try{ speechSynthesis.cancel(); if(!t) return; const u=new SpeechSynthesisUtterance(t); u.lang='tr-TR'; u.rate=1.0; const v=speechSynthesis.getVoices().find(v=>/tr/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u);}catch(_){} }
+let vSeq=0;
+function sayVoice(src,delay){ clearTimeout(vT); voice.pause(); try{speechSynthesis.cancel()}catch(_){} const my=++vSeq; if(!src) return;
+  vT=setTimeout(()=>{ fetch(src,{method:'HEAD'}).then(r=>{ if(my!==vSeq) return; if(r.ok){ voice.src=src; voice.currentTime=0; voice.play().catch(()=>speak(curText)); } else speak(curText); }).catch(()=>{ if(my===vSeq) speak(curText); }); },delay); }
+// textures: yalnızca geçerli + sonraki durağın dokuları tutulur, diğerleri dispose edilir
+const tl=new THREE.TextureLoader(); const cache={}, got={};
+const shown=t=>A.material.map===t||B.material.map===t;
+function tex(src){ if(!src) return Promise.resolve(null); if(cache[src]) return cache[src];
+  let late=false; // zaman aşımından sonra gelen doku kimseye verilmez: hemen bırakılır
+  const p=Promise.race([
+    new Promise(res=>tl.load(src,t=>{ if(late){ t.dispose(); return; } t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;res(t);},undefined,()=>res(null))),
+    new Promise(res=>setTimeout(()=>{ late=true; res(null); },20000))]).then(t=>{
+      if(cache[src]!==p){ if(t&&!shown(t)) t.dispose(); return null; }   // bu arada bırakıldıysa hemen at
+      if(!t){ delete cache[src]; return null; } t.userData.src=src; got[src]=t; return t; });
+  cache[src]=p; return p; }
+function keepOnly(srcs){ for(const k of Object.keys(cache)){ if(srcs.includes(k)) continue; delete cache[k]; const t=got[k]; delete got[k];
+  if(t){ if(shown(t)) t.userData.orphan=true; else t.dispose(); } } }
+function setA(t){ const old=A.material.map; A.material.map=t; A.material.needsUpdate=true; if(old&&old!==t&&old.userData.orphan&&B.material.map!==old) old.dispose(); }
+function wanted(i){ const s=STOPS[i], n=STOPS[i+1]; return [s.gorsel,s.gece,n&&n.gorsel].filter(Boolean); }
+tex(STOPS[0].gorsel); if(STOPS[0].gece) tex(STOPS[0].gece); if(STOPS[1]) tex(STOPS[1].gorsel);
+// state
+let cur=-1, t0=0, nightOn=false, running=false, yawLook=0, pitchLook=0, busy=false, pausedAt=0;
+function headYaw(){const e=new THREE.Euler().setFromQuaternion(r.xr.isPresenting?r.xr.getCamera().quaternion:cam.quaternion,'YXZ');return e.y;}
+async function go(i){ i=Math.max(0,Math.min(STOPS.length-1,i)); if(busy||i===cur) return; busy=true;
+  try{
+    await tween(fade.material,'opacity',1,700);
+    const s=STOPS[i]; cur=i; nightOn=false; const t=await tex(s.gorsel);
+    if(t) setA(t);
+    tween(B.material,'opacity',0,1); B.material.opacity=0; B.material.map=null; B.material.needsUpdate=true;
+    keepOnly(wanted(i)); wanted(i).forEach(tex);   // eskileri bırak, sonrakini önden yükle
+    // turn the panorama so the stop's view direction is in front of the viewer
+    root.rotation.y = headYaw() - (s.bakis||0)*Math.PI/180;
+    if(!r.xr.isPresenting){ yawLook=0; pitchLook=0; root.rotation.y=-(s.bakis||0)*Math.PI/180; }
+    drawCap(s); placePanel(); panel.material.opacity=0;
+    curText=s.metin||''; playAmb(s.ortam); sayVoice(s.ses,900);
+    t0=performance.now();
+    await tween(fade.material,'opacity',0,900); tween(panel.material,'opacity',1,600);
+  }catch(e){ console.warn('Durak geçişi:',e); fade.material.opacity=0; }
+  finally{ busy=false; } }
+function placePanel(){const c=r.xr.isPresenting?r.xr.getCamera():cam; const p=new THREE.Vector3(); c.getWorldPosition(p); const y=headYaw();
+  panel.position.set(p.x-Math.sin(y)*1.6, p.y-0.45, p.z-Math.cos(y)*1.6); panel.rotation.set(-0.25,y,0,'YXZ');}
+async function toNight(){ const s=STOPS[cur]; nightOn=true; const t=await tex(s.gece); if(!t||STOPS[cur]!==s) return; B.material.map=t; B.material.needsUpdate=true;
+  await tween(B.material,'opacity',1,3500); if(STOPS[cur]!==s) return; setA(t); B.material.opacity=0; B.material.map=null; if(s.geceOrtam) playAmb(s.geceOrtam);
+  if(s.geceCumle){ drawCap({...s,cumle:s.geceCumle}); panel.material.opacity=1; } if(s.geceSes) sayVoice(s.geceSes,0); }
+// look on screen
+let drag=null; r.domElement.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]); addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(!drag)return; yawLook+=(e.clientX-drag[0])*0.004; pitchLook=Math.max(-1.4,Math.min(1.4,pitchLook+(e.clientY-drag[1])*0.004)); drag=[e.clientX,e.clientY];});
+addEventListener('keydown',e=>{if(!running)return; if(e.key==='ArrowRight'||e.key===' ')go(cur+1); if(e.key==='ArrowLeft')go(cur-1);});
+document.getElementById('next').onclick=()=>go(cur+1); document.getElementById('prev').onclick=()=>go(cur-1);
+function begin(){ running=true; cur=-1; busy=false; // VR'dan çıkıp yeniden girince tur ilk duraktan başlar
+  document.getElementById('start').hidden=true; document.getElementById('hud').hidden=false; amb.forEach(a=>{a.play().catch(()=>{});a.pause();}); voice.play().catch(()=>{}); voice.pause(); go(0); }
+const vb=document.getElementById('go-vr');
+if('xr' in navigator){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vb.disabled=!ok; vb.textContent=ok?'Gözlükte başlat':'Bu tarayıcıda VR yok';}).catch(()=>{vb.textContent='VR izni yok';});} else vb.textContent='Bu tarayıcıda VR yok';
+vb.onclick=async()=>{ try{ const sess=tsess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}); r.xr.setReferenceSpaceType('local-floor'); await r.xr.setSession(sess);
+  // kumanda (pano / tur / galeri aynı): tetik veya A/X = sonraki, B/Y veya kavrama = önceki
+  sess.addEventListener('select',()=>{ if(running) go(cur+1); });
+  sess.addEventListener('squeeze',()=>{ if(running) go(cur-1); });
+  // Quest menüsü açılınca (visible-blurred/hidden) anlatımı ve otomatik ilerlemeyi beklet
+  sess.addEventListener('visibilitychange',()=>{ if(sess.visibilityState==='visible'){ if(pausedAt){ t0+=performance.now()-pausedAt; pausedAt=0; if(voice.src&&voice.currentTime>0&&!voice.ended) voice.play().catch(()=>{}); } }
+    else if(!pausedAt){ pausedAt=performance.now(); clearTimeout(vT); vSeq++; voice.pause(); try{speechSynthesis.cancel()}catch(_){} } });
+  sess.addEventListener('end',()=>{tsess=null; pausedAt=0; vSeq++; try{speechSynthesis.cancel()}catch(_){} document.getElementById('start').hidden=false; document.getElementById('hud').hidden=true; running=false; amb.forEach(a=>ramp(a,0,500)); clearTimeout(vT); voice.pause();});
+  setTimeout(begin,300);}catch(e){vb.textContent='VR açılamadı: '+e.message; try{ await tsess?.end(); }catch(_){} tsess=null;} };
+document.getElementById('go-flat').onclick=begin;
+const lastBtn={a:false,b:false};
+r.setAnimationLoop(()=>{ const now=performance.now(); stepTw(now);
+  if(r.xr.isPresenting){ const ss=r.xr.getSession(); let a=false,b=false;
+    for(const src of ss.inputSources){const g=src.gamepad; if(!g) continue; if(g.buttons[4]?.pressed) a=true; if(g.buttons[5]?.pressed) b=true;}
+    if(running){ if(a&&!lastBtn.a) go(cur+1); if(b&&!lastBtn.b) go(cur-1); } lastBtn.a=a; lastBtn.b=b; }
+  else cam.rotation.set(pitchLook,yawLook,0,'YXZ');
+  if(running&&cur>=0&&!busy&&!pausedAt){ const s=STOPS[cur], el=(now-t0)/1000;
+    document.getElementById('bar').style.width=(100*Math.min(1,el/s.sure))+'%';
+    if(el>8&&panel.material.opacity===1&&!s.gece) tween(panel.material,'opacity',0.0001,1200);
+    if(s.gece&&!nightOn&&el>(s.geceAn||s.sure/2)) toNight();
+    if(T.otomatik!==false&&el>s.sure&&cur<STOPS.length-1) go(cur+1); }
+  // opaklığı 0 olan katmanları hiç çizme (gereksiz tam ekran şeffaf geçiş)
+  B.visible=B.material.opacity>0.001; fade.visible=fade.material.opacity>0.001;
+  panel.visible=r.xr.isPresenting&&panel.material.opacity>0.001; document.getElementById('hud').style.visibility=r.xr.isPresenting?'hidden':'visible';
+  r.render(scene,cam); });
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth,innerHeight);});
+</script>
+
+</body></html>
