@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Proje 2 · 360° duraklar</title>
+<meta name="claude:search" content="Bursa'daki dükkânlı apartman projesinin 360 derece render durakları: sokaktan çatı terasına sekiz noktada gündüz, yağmur ve gece panoramaları; Quest gözlüğünde WebXR ile etrafa bakılır, tetikle sonraki durağa geçilir.">
+<style>
+:root{color-scheme:dark;--bg:#111316;--ink:#eef0f2;--dim:#a3abb4;--acc:#e7a95a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas{display:block}
+#ust{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;z-index:3;pointer-events:none}
+.grp{display:flex;flex-wrap:wrap;gap:3px;padding:5px;background:#111316d9;backdrop-filter:blur(8px);border-radius:12px;pointer-events:auto}
+button{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#111316}
+button:focus-visible{outline:2px solid var(--acc)}
+#bos{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--dim)}
+.vrb{position:fixed!important;right:12px!important;bottom:12px!important;left:auto!important}
+#ad{position:fixed;left:12px;bottom:12px;padding:8px 14px;background:#111316d9;border-radius:10px;font-weight:700;z-index:3}
+</style>
+<div id="bos">360° renderlar hazırlanıyor. Hazır olanlar burada görünecek.</div>
+<div id="ust"><div class="grp" id="dur"></div><div class="grp" id="mod"></div></div>
+<div id="ad"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {VRButton} from 'three/addons/webxr/VRButton.js';
+{
+const MODLAR={gunduz:'Gündüz',yagmur:'Yağmur',gece:'Gece'};
+let L=[],i=0,m='gunduz';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(innerWidth,innerHeight);r.xr.enabled=true;
+document.body.appendChild(r.domElement);const vb=VRButton.createButton(r);vb.classList.add('vrb');document.body.appendChild(vb);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,200);
+const kure=new THREE.Mesh(new THREE.SphereGeometry(50,64,32).scale(-1,1,1),new THREE.MeshBasicMaterial());sc.add(kure);
+const tl=new THREE.TextureLoader(),cache={};
+function ciz(){
+ if(!L.length)return;const d=L[i];if(!d.modlar.includes(m))m=d.modlar[0];
+ const u=`pano/${d.kod}_${m}.jpg`;const t=cache[u]||(cache[u]=tl.load(u,x=>{x.colorSpace=THREE.SRGBColorSpace}));
+ kure.material.map=t;kure.material.needsUpdate=true;kure.rotation.y=-Math.PI/2;
+ document.getElementById('ad').textContent=`${i+1}/${L.length} · ${d.ad} · ${MODLAR[m]}`;
+ document.querySelectorAll('#dur button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
+ document.querySelectorAll('#mod button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+}
+fetch('pano/pano.json').then(x=>x.json()).then(j=>{L=j.filter(d=>d.modlar&&d.modlar.length);if(!L.length)return;document.getElementById('bos').remove();
+ document.getElementById('dur').innerHTML=L.map((d,k)=>`<button data-i="${k}">${d.ad}</button>`).join('');
+ document.getElementById('mod').innerHTML=Object.entries(MODLAR).map(([k,v])=>`<button data-m="${k}">${v}</button>`).join('');
+ document.getElementById('dur').onclick=e=>{const b=e.target.closest('button');if(b){i=+b.dataset.i;ciz()}};
+ document.getElementById('mod').onclick=e=>{const b=e.target.closest('button');if(b){m=b.dataset.m;ciz()}};ciz()}).catch(()=>{});
+let yaw=0,pitch=0,s=null;
+r.domElement.addEventListener('pointerdown',e=>s={x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{if(!s)return;yaw+=(e.clientX-s.x)*0.004;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-s.y)*0.004));s={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',()=>s=null);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&L.length){i=(i+1)%L.length;ciz()}if(e.key==='ArrowLeft'&&L.length){i=(i-1+L.length)%L.length;ciz()}});
+const c0=r.xr.getController(0),c1=r.xr.getController(1);
+[c0,c1].forEach(c=>{c.addEventListener('connected',e=>c.userData.el=e.data.handedness);c.addEventListener('selectend',()=>{if(!L.length)return;i=(i+(c.userData.el==='left'?-1:1)+L.length)%L.length;ciz()});c.addEventListener('squeezeend',()=>{const k=Object.keys(MODLAR);m=k[(k.indexOf(m)+1)%k.length];ciz()})});
+r.setAnimationLoop(()=>{if(!r.xr.isPresenting)cam.rotation.set(pitch,yaw,0,'YXZ');r.render(sc,cam)});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});
+}
+</script>
+</body>
+</html>

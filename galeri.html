@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje 2 · Render galerisi</title>
+<meta name="claude:search" content="Bursa'daki dükkânlı apartman projesinin render galerisi: beş ışık modunda dış kadraj ve dubleks iç mekân renderları, tam ekran ve ok tuşlarıyla gezilir.">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--ink:#eef0f2;--dim:#a3abb4;--acc:#e7a95a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sah{position:fixed;inset:0;display:grid;place-items:center}
+#sah img{max-width:100%;max-height:100%;object-fit:contain}
+#alt{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(transparent,#000c)}
+#ad{font-weight:700}
+button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:10px;background:#ffffff1f;color:var(--ink);font:700 15px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc)}
+a{color:var(--acc)}
+</style>
+<div id="sah"><img id="im" alt=""></div>
+<div id="alt"><a href="index.html">← Ana sayfa</a><span id="ad"></span><span><button id="g" aria-label="Önceki">‹</button> <button id="i" aria-label="Sonraki">›</button></span></div>
+<script>
+{
+let L=[],n=0;const im=document.getElementById('im'),ad=document.getElementById('ad');
+function goster(){if(!L.length)return;n=(n+L.length)%L.length;im.src=L[n].src;im.alt=L[n].ad;ad.textContent=`${n+1}/${L.length} · ${L[n].ad}`}
+fetch('render/galeri.json').then(r=>r.json()).then(j=>{L=j;goster()});
+document.getElementById('g').onclick=()=>{n--;goster()};document.getElementById('i').onclick=()=>{n++;goster()};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){n++;goster()}if(e.key==='ArrowLeft'){n--;goster()}});
+}
+</script>
+</body>
+</html>
