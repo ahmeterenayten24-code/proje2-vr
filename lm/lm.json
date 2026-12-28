@@ -1,0 +1,105 @@
+{
+ "sets": {
+  "dis_gece": {
+   "scale": 2.5,
+   "atlases": [
+    "cephe1",
+    "cephe2",
+    "doseme",
+    "zemin"
+   ]
+  },
+  "dis_gunduz": {
+   "scale": 2.39,
+   "atlases": [
+    "cephe1",
+    "cephe2",
+    "doseme",
+    "zemin"
+   ]
+  },
+  "ic_gece": {
+   "scale": 1.94,
+   "atlases": [
+    "dissiva",
+    "duvar",
+    "ic"
+   ]
+  },
+  "ic_gunduz": {
+   "scale": 3.3,
+   "atlases": [
+    "dissiva",
+    "duvar",
+    "ic"
+   ]
+  }
+ },
+ "atlas": {
+  "dis_cephe1": [
+   "Cephe Sıva RAL 9010",
+   "Sıva Açık Gri"
+  ],
+  "dis_cephe2": [
+   "Cephe Sıva RAL 7044",
+   "Cephe Sıva RAL 7039",
+   "Cephe Antrasit Taş",
+   "Cephe Antrasit Taş Subasman",
+   "Cephe Antrasit Kompozit Lambri",
+   "Bahçe Duvarı Krem",
+   "Cephe Saçak Ahşap Dekor",
+   "Baca Tuğla"
+  ],
+  "dis_zemin": [
+   "Asfalt",
+   "Kaldırım Taşı",
+   "Kilit Taşı",
+   "Çim",
+   "Taş Yaya Yolu",
+   "Giriş Taş",
+   "Yol Kilit Taşı",
+   "Beton Zemin"
+  ],
+  "dis_doseme": [
+   "Döşeme",
+   "Beton",
+   "Mermer Basamak",
+   "Kiremit",
+   "Teras Kaplama",
+   "Teras Membran",
+   "Teras Şap",
+   "Laminat Parke",
+   "Seramik Zemin"
+  ],
+  "ic_duvar": [
+   "İç Sıva Sıcak Beyaz"
+  ],
+  "ic_ic": [
+   "İç Tavan Beyaz",
+   "İç Meşe Parke",
+   "İç Meşe Z",
+   "İç Ceviz",
+   "İç Traverten",
+   "İç Halı Yün",
+   "İç Halı Kenar",
+   "İç Greige Lake",
+   "İç Antrasit Lake",
+   "Seramik Zemin",
+   "Seramik Banyo",
+   "Merdiven Ahşap",
+   "Ahşap Kapı",
+   "Lake Beyaz"
+  ],
+  "ic_dissiva": [
+   "Cephe Sıva RAL 9010",
+   "Cephe Sıva RAL 7044",
+   "Cephe Sıva RAL 7039",
+   "Sıva Açık Gri",
+   "Teras Kaplama"
+  ]
+ },
+ "tris": {
+  "dis": 101083,
+  "ic": 36161
+ }
+}
