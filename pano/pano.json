@@ -1,0 +1,130 @@
+[
+ {
+  "kod": "sokak",
+  "ad": "Sokak",
+  "bolge": "dis",
+  "goz": [
+   -11,
+   -38.5,
+   1.22
+  ],
+  "merkezYaw": 49.04,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "kafe",
+  "ad": "Kafe",
+  "bolge": "dis",
+  "goz": [
+   24,
+   -22,
+   0.975
+  ],
+  "merkezYaw": 135.0,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "bahce",
+  "ad": "Bahçe",
+  "bolge": "dis",
+  "goz": [
+   4.5,
+   -27.5,
+   1.093
+  ],
+  "merkezYaw": 37.3,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "salon",
+  "ad": "Salon",
+  "bolge": "ic",
+  "goz": [
+   20.38,
+   -7.5,
+   13.88
+  ],
+  "merkezYaw": 37.36,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "mutfak",
+  "ad": "Mutfak",
+  "bolge": "ic",
+  "goz": [
+   19.3,
+   -3.7,
+   13.9
+  ],
+  "merkezYaw": 75.43,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "merdiven",
+  "ad": "Merdiven",
+  "bolge": "ic",
+  "goz": [
+   19.45,
+   -6.9,
+   14.86
+  ],
+  "merkezYaw": 12.53,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "yatak",
+  "ad": "Yatak odası",
+  "bolge": "ic",
+  "goz": [
+   23.45,
+   -7.2,
+   16.78
+  ],
+  "merkezYaw": 140.08,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ },
+ {
+  "kod": "teras",
+  "ad": "Çatı terası",
+  "bolge": "ic",
+  "goz": [
+   21.6,
+   -3.7,
+   17.0
+  ],
+  "merkezYaw": 57.99,
+  "modlar": [
+   "gunduz",
+   "yagmur",
+   "gece"
+  ]
+ }
+]
